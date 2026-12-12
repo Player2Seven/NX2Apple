@@ -1,1 +1,32 @@
+name: Build NX2Apple iOS
 
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Install dependencies
+        run: |
+          brew install xcodegen zstd spirv-cross glslang
+          python -m pip install lz4 capstone fonttools zbic nsz backports.zstd
+
+      - name: Sync engine
+        run: |
+          python tools/engine.py sync
+
+      - name: Verify build tools
+        run: |
+          xcodebuild -version
+          python --version
+          ls engine
