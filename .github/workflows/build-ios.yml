@@ -1,17 +1,17 @@
-name: Build NX2Apple iOS
+name: Build NX2Apple IPA
 
 on:
   workflow_dispatch:
 
 jobs:
   build:
-    runs-on: macos-latest
+    runs-on: macos-26
 
     steps:
-      - name: Checkout
+      - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Setup Python
+      - name: Install Python
         uses: actions/setup-python@v5
         with:
           python-version: "3.13"
@@ -22,11 +22,10 @@ jobs:
           python -m pip install lz4 capstone fonttools zbic nsz backports.zstd
 
       - name: Sync engine
-        run: |
-          python tools/engine.py sync
+        run: python3 tools/engine.py sync
 
-      - name: Verify build tools
-        run: |
-          xcodebuild -version
-          python --version
-          ls engine
+      - name: Check Xcode
+        run: xcodebuild -version
+
+      - name: Check iOS SDK
+        run: xcodebuild -showsdks
